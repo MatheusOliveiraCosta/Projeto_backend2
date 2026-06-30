@@ -7,19 +7,23 @@ const EMPTY = { titulo: '', autor: '', editora: '', ano_publicacao: '', categori
 export default function Livros() {
   const { canEdit, isAdmin } = useAuth();
   const [livros, setLivros] = useState([]);
-  const [filtros, setFiltros] = useState({ titulo: '', autor: '', categoria: '', disponivel: '' });
+  const [filtros, setFiltros] = useState({ titulo: '', autor: '', categoria: '', isbn: '', disponivel: '' });
   const [modal, setModal] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [editId, setEditId] = useState(null);
   const [erro, setErro] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const carregar = async () => {
+ const carregar = async () => {
     try {
       const params = {};
       if (filtros.titulo) params.titulo = filtros.titulo;
       if (filtros.autor) params.autor = filtros.autor;
       if (filtros.categoria) params.categoria = filtros.categoria;
+      
+      // 2. Adicione esta linha para enviar o ISBN para a API
+      if (filtros.isbn) params.isbn = filtros.isbn; 
+      
       if (filtros.disponivel !== '') params.disponivel = filtros.disponivel;
       const { data } = await api.get('/livros', { params });
       setLivros(data);
@@ -67,9 +71,13 @@ export default function Livros() {
 
       {/* Filtros */}
       <div style={styles.filtros}>
-        {['titulo', 'autor', 'categoria'].map(f => (
-          <input key={f} style={styles.input} placeholder={f.charAt(0).toUpperCase() + f.slice(1)}
-            value={filtros[f]} onChange={e => setFiltros({ ...filtros, [f]: e.target.value })} />
+        {/* Basta adicionar 'isbn' no array abaixo! */}
+        {['titulo', 'autor', 'categoria', 'isbn'].map(f => (
+          <input key={f} style={styles.input} 
+            placeholder={f === 'isbn' ? 'ISBN' : f.charAt(0).toUpperCase() + f.slice(1)}
+            value={filtros[f]} 
+            onChange={e => setFiltros({ ...filtros, [f]: e.target.value })} 
+          />
         ))}
         <select style={styles.input} value={filtros.disponivel} onChange={e => setFiltros({ ...filtros, disponivel: e.target.value })}>
           <option value="">Todos</option>

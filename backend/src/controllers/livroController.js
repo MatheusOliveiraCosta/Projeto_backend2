@@ -3,16 +3,18 @@ const { Livro } = require('../models');
 
 const listar = async (req, res) => {
   try {
-    const { titulo, autor, categoria, isbn, disponivel } = req.query;
+    // 1. Extraia o isbn do req.query
+    const { titulo, autor, categoria, isbn, disponivel } = req.query; 
     const where = {};
+
     if (titulo) where.titulo = { [Op.like]: `%${titulo}%` };
     if (autor) where.autor = { [Op.like]: `%${autor}%` };
     if (categoria) where.categoria = { [Op.like]: `%${categoria}%` };
-    if (isbn) where.isbn = isbn;
-    if (disponivel === 'true') where.quantidade_disponivel = { [Op.gt]: 0 };
-    if (disponivel === 'false') where.quantidade_disponivel = 0;
+    
+    // 2. Adicione a regra do ISBN (busca exata ou parcial)
+    if (isbn) where.isbn = { [Op.like]: `%${isbn}%` };
 
-    const livros = await Livro.findAll({ where, order: [['titulo', 'ASC']] });
+    const livros = await Livro.findAll({ where });
     return res.json(livros);
   } catch (err) {
     return res.status(500).json({ erro: err.message });
