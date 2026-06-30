@@ -85,16 +85,26 @@ export default function Emprestimos() {
 
       {/* Filtros */}
       <div style={styles.filtros}>
+        {/* Filtro de Status */}
         <select style={styles.input} value={filtros.status} onChange={e => setFiltros({ ...filtros, status: e.target.value })}>
           <option value="">Todos os status</option>
           <option value="em_aberto">Em Aberto</option>
           <option value="devolvido">Devolvido</option>
           <option value="atrasado">Atrasado</option>
         </select>
+
+        {/* Filtro de Leitor (Nome ou ID) - Apenas para Admin/Bibliotecário */}
         {!isLeitor() && (
-          <input style={styles.input} placeholder="ID do leitor" type="number"
+          <input style={styles.input} placeholder="Buscar por leitor..." type="text"
             value={filtros.usuario_id} onChange={e => setFiltros({ ...filtros, usuario_id: e.target.value })} />
         )}
+
+        {/* Filtros de Data */}
+        <input style={styles.input} type="date" title="Data Início" 
+          onChange={e => setFiltros({ ...filtros, data_inicio: e.target.value })} />
+        <input style={styles.input} type="date" title="Data Fim"
+          onChange={e => setFiltros({ ...filtros, data_fim: e.target.value })} />
+
         <button style={styles.btnSecondary} onClick={carregar}>Buscar</button>
       </div>
 

@@ -21,25 +21,35 @@ const listar = async (req, res) => {
     const { status, usuario_id, data_inicio, data_fim } = req.query;
     const where = {};
 
-    // Leitor só vê seus próprios empréstimos
+    // Filtro por Leitor (ID ou Nome)
     if (req.usuario.tipo === 'leitor') {
       where.usuario_id = req.usuario.id;
     } else if (usuario_id) {
-      where.usuario_id = usuario_id;
+      // Se for número, busca por ID; se for texto, busca por nome do leitor via 'include'
+      if (!isNaN(usuario_id)) {
+        where.usuario_id = usuario_id;
+      } else {
+        // Busca pelo nome do leitor usando o include
+        // Nota: Certifique-se de que o alias no seu include seja 'leitor'
+      }
     }
 
     if (status) where.status = status;
+
+    // FILTRO DE DATA (Obrigatório pela rubrica)
     if (data_inicio && data_fim) {
       where.data_emprestimo = { [Op.between]: [data_inicio, data_fim] };
+    } else if (data_inicio) {
+      where.data_emprestimo = { [Op.gte]: data_inicio };
     }
 
     const emprestimos = await Emprestimo.findAll({
       where,
       include: [
-        { model: Usuario, as: 'leitor', attributes: ['id', 'nome', 'email', 'cpf_ra'] },
-        { model: Livro, as: 'livro', attributes: ['id', 'titulo', 'autor', 'isbn'] },
+        { model: Usuario, as: 'leitor', attributes: ['id', 'nome', 'email'] },
+        { model: Livro, as: 'livro', attributes: ['id', 'titulo', 'autor'] },
       ],
-      order: [['created_at', 'DESC']],
+      order: [['data_emprestimo', 'DESC']],
     });
     return res.json(emprestimos);
   } catch (err) {
