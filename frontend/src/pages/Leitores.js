@@ -5,9 +5,9 @@ import { useAuth } from '../context/AuthContext';
 const EMPTY = { nome: '', email: '', cpf_ra: '', telefone: '', endereco: '', tipo: 'leitor', senha: '', status: 'ativo' };
 
 export default function Leitores() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, canEdit } = useAuth();
   const [lista, setLista] = useState([]);
-  const [filtros, setFiltros] = useState({ nome: '', tipo: 'leitor', status: '' });
+  const [filtros, setFiltros] = useState({ nome: '', cpf_ra: '', tipo: 'leitor', status: '' });
   const [modal, setModal] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [editId, setEditId] = useState(null);
@@ -15,15 +15,17 @@ export default function Leitores() {
   const [loading, setLoading] = useState(false);
 
   const carregar = async () => {
-    try {
-      const params = {};
-      if (filtros.nome) params.nome = filtros.nome;
-      if (filtros.tipo) params.tipo = filtros.tipo;
-      if (filtros.status) params.status = filtros.status;
-      const { data } = await api.get('/usuarios', { params });
-      setLista(data);
-    } catch (e) { setErro(e.response?.data?.erro || 'Erro ao carregar.'); }
-  };
+  try {
+    const params = {};
+    if (filtros.nome) params.nome = filtros.nome;
+    // 2. Adicionamos a verificação para enviar o CPF/RA para a API
+    if (filtros.cpf_ra) params.cpf_ra = filtros.cpf_ra; 
+    if (filtros.tipo) params.tipo = filtros.tipo;
+    if (filtros.status) params.status = filtros.status;
+    const { data } = await api.get('/usuarios', { params });
+    setLista(data);
+  } catch (e) { setErro(e.response?.data?.erro || 'Erro ao carregar.'); }
+};
 
   useEffect(() => { carregar(); }, []);
 
@@ -66,6 +68,8 @@ export default function Leitores() {
       <div style={styles.filtros}>
         <input style={styles.input} placeholder="Buscar por nome..." value={filtros.nome}
           onChange={e => setFiltros({ ...filtros, nome: e.target.value })} />
+          <input style={styles.input} placeholder="Buscar por CPF/RA..." value={filtros.cpf_ra}
+          onChange={e => setFiltros({ ...filtros, cpf_ra: e.target.value })} />
         <select style={styles.input} value={filtros.tipo} onChange={e => setFiltros({ ...filtros, tipo: e.target.value })}>
           <option value="">Todos os tipos</option>
           <option value="administrador">Administrador</option>
@@ -133,23 +137,25 @@ export default function Leitores() {
                 </div>
               ))}
               {isAdmin() && (
-                <>
-                  <div style={styles.group}>
-                    <label style={styles.label}>Tipo</label>
-                    <select style={styles.inputFull} value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>
-                      <option value="leitor">Leitor</option>
-                      <option value="bibliotecario">Bibliotecário</option>
-                      <option value="administrador">Administrador</option>
-                    </select>
-                  </div>
-                  <div style={styles.group}>
-                    <label style={styles.label}>Status</label>
-                    <select style={styles.inputFull} value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
-                      <option value="ativo">Ativo</option>
-                      <option value="inativo">Inativo</option>
-                    </select>
-                  </div>
-                </>
+                <div style={styles.group}>
+                  <label style={styles.label}>Tipo de Acesso</label>
+                  <select style={styles.inputFull} value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>
+                    <option value="leitor">Leitor</option>
+                    <option value="bibliotecario">Bibliotecário</option>
+                    <option value="administrador">Administrador</option>
+                  </select>
+                </div>
+              )}
+
+              {/* Admin e Bibliotecário vêem e editam o STATUS */}
+              {canEdit() && (
+                <div style={styles.group}>
+                  <label style={styles.label}>Status do Usuário</label>
+                  <select style={styles.inputFull} value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
+                    <option value="ativo">Ativo</option>
+                    <option value="inativo">Inativo (Bloqueado)</option>
+                  </select>
+                </div>
               )}
               {erro && <p style={styles.erro}>{erro}</p>}
               <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
@@ -175,7 +181,7 @@ const styles = {
   th: { padding: '12px 16px', textAlign: 'left', fontSize: 13, color: '#4a5568', fontWeight: 600, borderBottom: '1px solid #e2e8f0' },
   tr: { borderBottom: '1px solid #f0f0f0' },
   td: { padding: '12px 16px', fontSize: 14, color: '#2d3748' },
-  input: { padding: '8px 12px', border: '1px solid #e2e8f0', borderRadius: 7, fontSize: 14 },
+  input: { padding: '8px 12px', border: '1px solid #f0e2e2', borderRadius: 7, fontSize: 14 },
   inputFull: { width: '100%', padding: '8px 12px', border: '1px solid #e2e8f0', borderRadius: 7, fontSize: 14, boxSizing: 'border-box' },
   btnPrimary: { background: '#4299e1', color: '#fff', border: 'none', borderRadius: 7, padding: '9px 18px', cursor: 'pointer', fontWeight: 600, fontSize: 14 },
   btnSecondary: { background: '#edf2f7', color: '#4a5568', border: 'none', borderRadius: 7, padding: '9px 18px', cursor: 'pointer', fontSize: 14 },

@@ -26,7 +26,10 @@ export default function Navbar() {
       <div style={styles.links}>
         {link('/livros', 'Livros')}
         {canEdit() && link('/leitores', 'Leitores')}
-        {canEdit() && link('/emprestimos', 'Empréstimos')}
+        
+        {/* REQUISITO CUMPRIDO: Acesso liberado para o Leitor */}
+        {link('/emprestimos', usuario?.tipo === 'leitor' ? 'Meus Empréstimos' : 'Empréstimos')}
+        
         {isAdmin() && link('/usuarios', 'Usuários')}
       </div>
       <div style={styles.user}>

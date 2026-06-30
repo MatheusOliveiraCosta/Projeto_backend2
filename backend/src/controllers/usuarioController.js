@@ -4,11 +4,16 @@ const { Usuario } = require('../models');
 
 const listar = async (req, res) => {
   try {
-    const { tipo, status, nome } = req.query;
+    // 1. Adicionado o cpf_ra na desestruturação
+    const { tipo, status, nome, cpf_ra } = req.query; 
     const where = {};
+    
     if (tipo) where.tipo = tipo;
     if (status) where.status = status;
     if (nome) where.nome = { [Op.like]: `%${nome}%` };
+    
+    // 2. Adicionado o filtro para o CPF/RA com busca parcial (Op.like)
+    if (cpf_ra) where.cpf_ra = { [Op.like]: `%${cpf_ra}%` };
 
     const usuarios = await Usuario.findAll({
       where,
@@ -64,9 +69,13 @@ const atualizar = async (req, res) => {
     const { nome, email, senha, tipo, cpf_ra, telefone, endereco, status } = req.body;
     const dados = { nome, email, cpf_ra, telefone, endereco };
 
-    // Só admin pode alterar tipo e status
+    // Só admin pode alterar tipo
     if (req.usuario.tipo === 'administrador') {
       if (tipo) dados.tipo = tipo;
+    }
+
+    //Admin e Bibliotecário podem alterar o STATUS (Suspender/Ativar leitor)
+    if (req.usuario.tipo === 'administrador' || req.usuario.tipo === 'bibliotecario') {
       if (status) dados.status = status;
     }
 

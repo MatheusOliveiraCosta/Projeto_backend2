@@ -35,7 +35,7 @@ function App() {
           <Route path="/livros" element={<PrivateRoute><Layout><Livros /></Layout></PrivateRoute>} />
           <Route path="/leitores" element={<PrivateRoute roles={['administrador', 'bibliotecario']}><Layout><Leitores /></Layout></PrivateRoute>} />
           <Route path="/usuarios" element={<PrivateRoute roles={['administrador']}><Layout><Leitores /></Layout></PrivateRoute>} />
-          <Route path="/emprestimos" element={<PrivateRoute roles={['administrador', 'bibliotecario']}><Layout><Emprestimos /></Layout></PrivateRoute>} />
+          <Route path="/emprestimos" element={<PrivateRoute><Layout><Emprestimos /></Layout></PrivateRoute>} />
           <Route path="*" element={<Navigate to="/livros" replace />} />
         </Routes>
       </BrowserRouter>
