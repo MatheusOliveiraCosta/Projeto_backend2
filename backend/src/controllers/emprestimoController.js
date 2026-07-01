@@ -19,49 +19,60 @@ const listar = async (req, res) => {
   try {
     await atualizarAtrasados();
     
-    const { status, usuario_id, data_emprestimo } = req.query;
+    // 1. Adicionado o 'page' na desestruturação dos parâmetros da URL
+    const { status, usuario_id, data_emprestimo, page } = req.query;
     const where = {};
     
-    // Preparamos o include do leitor separadamente para podermos injetar um 'where' nele se necessário
     const includeLeitor = { 
       model: Usuario, 
       as: 'leitor', 
       attributes: ['id', 'nome', 'email', 'cpf_ra'] 
     };
 
-    // 1. Lógica do Filtro de Leitor (ID vs Nome)
     if (req.usuario.tipo === 'leitor') {
       where.usuario_id = req.usuario.id;
     } else if (usuario_id) {
       if (!isNaN(usuario_id)) {
-        // Se o usuário digitou um NÚMERO (ex: 2), busca direto na tabela de Empréstimos
         where.usuario_id = usuario_id;
       } else {
-        // Se o usuário digitou TEXTO (ex: "matheus"), busca dentro da tabela de Usuários vinculada
         includeLeitor.where = {
           nome: { [Op.like]: `%${usuario_id}%` }
         };
       }
     }
 
-    // 2. Filtro de Status
     if (status) where.status = status;
 
-    // 3. Filtro da Data Exata
     if (data_emprestimo) {
       where.data_emprestimo = data_emprestimo; 
     }
 
-    const emprestimos = await Emprestimo.findAll({
+    // --- LÓGICA DE PAGINAÇÃO ---
+    const paginaAtual = parseInt(page) || 1;
+    const limitePorPagina = 5; // Mostra 5 empréstimos por página
+    const offset = (paginaAtual - 1) * limitePorPagina;
+
+    // 2. Trocamos o findAll por findAndCountAll e adicionamos limit e offset
+    const { count, rows: emprestimos } = await Emprestimo.findAndCountAll({
       where,
+      limit: limitePorPagina,
+      offset: offset,
       include: [
-        includeLeitor, // Adicionamos o leitor (com ou sem filtro de nome embutido)
+        includeLeitor, 
         { model: Livro, as: 'livro', attributes: ['id', 'titulo', 'autor', 'isbn'] },
       ],
-      order: [['created_at', 'DESC']],
+      // Nota: garanta que a coluna no banco seja 'created_at' ou 'createdAt' conforme seu padrão
+      order: [['created_at', 'DESC']], 
+      subQuery: false,
     });
     
-    return res.json(emprestimos);
+    // 3. Retornamos o objeto estruturado que o seu frontend atualizado já sabe ler
+    return res.json({
+      totalItems: count,
+      totalPages: Math.ceil(count / limitePorPagina),
+      currentPage: paginaAtual,
+      emprestimos: emprestimos // A lista de empréstimos agora vai aqui dentro
+    });
   } catch (err) {
     return res.status(500).json({ erro: err.message });
   }

@@ -12,32 +12,47 @@ export default function Emprestimos() {
   const [form, setForm] = useState({ usuario_id: '', livro_id: '', data_prevista_devolucao: '' });
   const [erro, setErro] = useState('');
   const [loading, setLoading] = useState(false);
+  const [pagina, setPagina] = useState(1);
+  const [totalPaginas, setTotalPaginas] = useState(1);
 
-  const carregar = async () => {
+const carregar = async () => {
     try {
       const params = {};
       if (filtros.status) params.status = filtros.status;
       if (filtros.usuario_id) params.usuario_id = filtros.usuario_id;
-      
-      // 2. Adicione esta linha para enviar a data
       if (filtros.data_emprestimo) params.data_emprestimo = filtros.data_emprestimo;
       
+      // Envia a página atual
+      params.page = pagina; 
+
       const { data } = await api.get('/emprestimos', { params });
-      setLista(data);
-    } catch (e) { setErro(e.response?.data?.erro || 'Erro ao carregar.'); }
+      
+      // Lê o objeto da resposta
+      setLista(data.emprestimos || []); 
+      setTotalPaginas(data.totalPages || 1);
+    } catch (e) { 
+      setErro(e.response?.data?.erro || 'Erro ao carregar.'); 
+    }
   };
 
-  const carregarSelects = async () => {
+   useEffect(() => { carregar(); }, [pagina]);
+
+const carregarSelects = async () => {
     if (!canEdit()) return;
-    const [ul, ll] = await Promise.all([
-      api.get('/usuarios', { params: { tipo: 'leitor', status: 'ativo' } }),
-      api.get('/livros', { params: { disponivel: 'true' } }),
-    ]);
-    setLeitores(ul.data);
-    setLivros(ll.data);
+    try {
+      const [ul, ll] = await Promise.all([
+        // Enviamos limit: 1000 para ignorar a quebra de 5 em 5 nas caixas de seleção
+        api.get('/usuarios', { params: { tipo: 'leitor', status: 'ativo', limit: 1000 } }),
+        api.get('/livros', { params: { disponivel: 'true', limit: 1000 } }),
+      ]);
+      
+      // Mineramos as listas de dentro do objeto retornado pela paginação
+      setLeitores(ul.data.usuarios || []);
+      setLivros(ll.data.livros || []);
+    } catch (err) {
+      setErro('Erro ao carregar listas de seleção.');
+    }
   };
-
-  useEffect(() => { carregar(); }, []);
 
   const abrirModal = async () => {
     await carregarSelects();
@@ -142,6 +157,28 @@ export default function Emprestimos() {
             {lista.length === 0 && <tr><td colSpan={8} style={{ ...styles.td, textAlign: 'center', color: '#718096' }}>Nenhum empréstimo encontrado.</td></tr>}
           </tbody>
         </table>
+        {/* CONTROLES DE PAGINAÇÃO */}
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '30px', paddingBottom: '20px' }}>
+          <button 
+            style={styles.btnSecondary} 
+            disabled={pagina === 1} 
+            onClick={() => setPagina(pagina - 1)}
+          >
+            Anterior
+          </button>
+          
+          <span style={{ fontWeight: 'bold' }}>
+            Página {pagina} de {totalPaginas}
+          </span>
+          
+          <button 
+            style={styles.btnSecondary} 
+            disabled={pagina === totalPaginas} 
+            onClick={() => setPagina(pagina + 1)}
+          >
+            Próxima
+          </button>
+        </div>
       </div>
 
       {/* Modal Novo Empréstimo */}

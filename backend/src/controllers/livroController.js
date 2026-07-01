@@ -18,8 +18,7 @@ const listar = async (req, res) => {
     // 1. Pega a página da URL (se não mandar, assume página 1)
     const paginaAtual = parseInt(page) || 1;
     
-    // 2. Define quantos livros mostrar por página
-    const limitePorPagina = 5; 
+    const limitePorPagina = req.query.limit ? parseInt(req.query.limit) : 5;
     
     // 3. Calcula quantos livros pular
     const offset = (paginaAtual - 1) * limitePorPagina;

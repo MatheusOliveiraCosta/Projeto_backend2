@@ -13,21 +13,32 @@ export default function Leitores() {
   const [editId, setEditId] = useState(null);
   const [erro, setErro] = useState('');
   const [loading, setLoading] = useState(false);
+  const [pagina, setPagina] = useState(1);
+  const [totalPaginas, setTotalPaginas] = useState(1);
+  
+const carregar = async () => {
+    try {
+      const params = {};
+      if (filtros.nome) params.nome = filtros.nome;
+      if (filtros.cpf_ra) params.cpf_ra = filtros.cpf_ra; 
+      if (filtros.tipo) params.tipo = filtros.tipo;
+      if (filtros.status) params.status = filtros.status;
 
-  const carregar = async () => {
-  try {
-    const params = {};
-    if (filtros.nome) params.nome = filtros.nome;
-    // 2. Adicionamos a verificação para enviar o CPF/RA para a API
-    if (filtros.cpf_ra) params.cpf_ra = filtros.cpf_ra; 
-    if (filtros.tipo) params.tipo = filtros.tipo;
-    if (filtros.status) params.status = filtros.status;
-    const { data } = await api.get('/usuarios', { params });
-    setLista(data);
-  } catch (e) { setErro(e.response?.data?.erro || 'Erro ao carregar.'); }
-};
+      // -> FALTAVA ISSO: Enviar a página atual
+      params.page = pagina; 
 
-  useEffect(() => { carregar(); }, []);
+      const { data } = await api.get('/usuarios', { params });
+
+      // -> FALTAVA ISSO: Ler as propriedades corretas do objeto
+      setLista(data.usuarios || []); // Pega a lista de usuários
+      setTotalPaginas(data.totalPages || 1); // Pega o total de páginas
+
+    } catch (e) { 
+      setErro(e.response?.data?.erro || 'Erro ao carregar.'); 
+    }
+  };
+
+  useEffect(() => { carregar(); }, [pagina]);
 
   const abrirNovo = () => { setForm(EMPTY); setEditId(null); setModal(true); setErro(''); };
   const abrirEditar = (u) => { setForm({ ...u, senha: '' }); setEditId(u.id); setModal(true); setErro(''); };
@@ -115,6 +126,27 @@ export default function Leitores() {
             {lista.length === 0 && <tr><td colSpan={7} style={{ ...styles.td, textAlign: 'center', color: '#718096' }}>Nenhum usuário encontrado.</td></tr>}
           </tbody>
         </table>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '20px', marginBottom: '20px' }}>
+          <button 
+            style={styles.btnSecondary} 
+            disabled={pagina === 1} 
+            onClick={() => setPagina(pagina - 1)}
+          >
+            Anterior
+          </button>
+          
+          <span style={{ fontWeight: 'bold' }}>
+            Página {pagina} de {totalPaginas}
+          </span>
+          
+          <button 
+            style={styles.btnSecondary} 
+            disabled={pagina === totalPaginas} 
+            onClick={() => setPagina(pagina + 1)}
+          >
+            Próxima
+          </button>
+        </div>
       </div>
 
       {modal && (

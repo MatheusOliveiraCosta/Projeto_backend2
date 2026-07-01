@@ -4,23 +4,36 @@ const { Usuario } = require('../models');
 
 const listar = async (req, res) => {
   try {
-    // 1. Adicionado o cpf_ra na desestruturação
-    const { tipo, status, nome, cpf_ra } = req.query; 
+    // 1. Adicionado o 'page' na desestruturação
+    const { tipo, status, nome, cpf_ra, page } = req.query; 
     const where = {};
     
     if (tipo) where.tipo = tipo;
     if (status) where.status = status;
     if (nome) where.nome = { [Op.like]: `%${nome}%` };
-    
-    // 2. Adicionado o filtro para o CPF/RA com busca parcial (Op.like)
     if (cpf_ra) where.cpf_ra = { [Op.like]: `%${cpf_ra}%` };
 
-    const usuarios = await Usuario.findAll({
+    // --- LÓGICA DE PAGINAÇÃO ---
+    const paginaAtual = parseInt(page) || 1;
+    const limitePorPagina = req.query.limit ? parseInt(req.query.limit) : 5;
+    const offset = (paginaAtual - 1) * limitePorPagina;
+
+    // 2. Trocamos findAll por findAndCountAll e adicionamos limit e offset
+    const { count, rows: usuarios } = await Usuario.findAndCountAll({
       where,
+      limit: limitePorPagina,
+      offset: offset,
       attributes: { exclude: ['senha'] },
       order: [['nome', 'ASC']],
     });
-    return res.json(usuarios);
+
+    // 3. Retornamos o objeto estruturado para o frontend
+    return res.json({
+      totalItems: count,
+      totalPages: Math.ceil(count / limitePorPagina),
+      currentPage: paginaAtual,
+      usuarios: usuarios // A lista de usuários agora vai aqui dentro
+    });
   } catch (err) {
     return res.status(500).json({ erro: err.message });
   }
