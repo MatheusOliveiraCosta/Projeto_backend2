@@ -11,19 +11,21 @@ export default function Navbar() {
 
   const handleLogout = () => { logout(); navigate('/login'); };
 
-  const link = (to, label) => (
-    <Link
-      to={to}
-      style={{ ...styles.link, ...(pathname.startsWith(to) ? styles.active : {}) }}
-    >
-      {label}
-    </Link>
-  );
+ const link = (to, label) => {
+    const ativo = to === '/' ? pathname === '/' || pathname === '/dashboard' : pathname.startsWith(to);
+
+    return (
+      <Link to={to} style={{ ...styles.link, ...(ativo ? styles.active : {}) }}>
+        {label}
+      </Link>
+    );
+  };
 
   return (
     <nav style={styles.nav}>
       <div style={styles.brand}>📚 Biblioteca</div>
       <div style={styles.links}>
+        {link('/', 'Dashboard')}
         {link('/livros', 'Livros')}
         {canEdit() && link('/leitores', 'Leitores')}
         

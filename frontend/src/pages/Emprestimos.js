@@ -40,16 +40,28 @@ const carregar = async () => {
 const carregarSelects = async () => {
     if (!canEdit()) return;
     try {
+      console.log("Enviando requisição para carregar os selects...");
+      
       const [ul, ll] = await Promise.all([
-        // Enviamos limit: 1000 para ignorar a quebra de 5 em 5 nas caixas de seleção
         api.get('/usuarios', { params: { tipo: 'leitor', status: 'ativo', limit: 1000 } }),
         api.get('/livros', { params: { disponivel: 'true', limit: 1000 } }),
       ]);
       
-      // Mineramos as listas de dentro do objeto retornado pela paginação
-      setLeitores(ul.data.usuarios || []);
-      setLivros(ll.data.livros || []);
+      // LOGS PARA VER O QUE ESTÁ VINDO NO F12
+      console.log("Resposta de Usuários:", ul.data);
+      console.log("Resposta de Livros:", ll.data);
+      
+      // Tentativa de extração dos dados
+      const dadosLeitores = ul.data.usuarios || (Array.isArray(ul.data) ? ul.data : []);
+      const dadosLivros = ll.data.livros || (Array.isArray(ll.data) ? ll.data : []);
+
+      console.log("Leitores processados para o estado:", dadosLeitores);
+      console.log("Livros processados para o estado:", dadosLivros);
+
+      setLeitores(dadosLeitores);
+      setLivros(dadosLivros);
     } catch (err) {
+      console.error("Erro detalhado no carregarSelects:", err);
       setErro('Erro ao carregar listas de seleção.');
     }
   };

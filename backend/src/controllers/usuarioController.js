@@ -15,7 +15,9 @@ const listar = async (req, res) => {
 
     // --- LÓGICA DE PAGINAÇÃO ---
     const paginaAtual = parseInt(page) || 1;
+
     const limitePorPagina = req.query.limit ? parseInt(req.query.limit) : 5;
+
     const offset = (paginaAtual - 1) * limitePorPagina;
 
     // 2. Trocamos findAll por findAndCountAll e adicionamos limit e offset

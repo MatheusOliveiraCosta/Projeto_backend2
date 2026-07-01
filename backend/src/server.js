@@ -4,6 +4,7 @@ const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
 const { sequelize } = require('./models');
+const dashboardRoutes = require('./routes/dashboard');
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use('/auth', require('./routes/auth'));
 app.use('/usuarios', require('./routes/usuarios'));
 app.use('/livros', require('./routes/livros'));
 app.use('/emprestimos', require('./routes/emprestimos'));
+app.use('/dashboard', dashboardRoutes);
 
 app.get('/', (req, res) => {
   res.json({ mensagem: 'API Biblioteca funcionando!', docs: '/api-docs' });

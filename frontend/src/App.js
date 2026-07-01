@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Livros from './pages/Livros';
 import Leitores from './pages/Leitores';
 import Emprestimos from './pages/Emprestimos';
+import Dashboard from './pages/Dashboard';
 
 function PrivateRoute({ children, roles }) {
   const { usuario } = useAuth();
@@ -31,12 +32,17 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/" element={<PrivateRoute><Layout><Navigate to="/livros" replace /></Layout></PrivateRoute>} />
+          
+          {/* 1. O Dashboard agora é a rota raiz oficial e está dentro do Layout */}
+          <Route path="/" element={<PrivateRoute><Layout><Dashboard /></Layout></PrivateRoute>} />
+          
           <Route path="/livros" element={<PrivateRoute><Layout><Livros /></Layout></PrivateRoute>} />
           <Route path="/leitores" element={<PrivateRoute roles={['administrador', 'bibliotecario']}><Layout><Leitores /></Layout></PrivateRoute>} />
           <Route path="/usuarios" element={<PrivateRoute roles={['administrador']}><Layout><Leitores /></Layout></PrivateRoute>} />
           <Route path="/emprestimos" element={<PrivateRoute><Layout><Emprestimos /></Layout></PrivateRoute>} />
-          <Route path="*" element={<Navigate to="/livros" replace />} />
+          
+          {/* 2. Qualquer endereço inválido agora joga o usuário para o Dashboard */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
