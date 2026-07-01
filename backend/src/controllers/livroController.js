@@ -63,10 +63,22 @@ const atualizar = async (req, res) => {
 const excluir = async (req, res) => {
   try {
     const livro = await Livro.findByPk(req.params.id);
-    if (!livro) return res.status(404).json({ erro: 'Livro não encontrado.' });
+    if (!livro) {
+      return res.status(404).json({ erro: 'Livro não encontrado.' });
+    }
+
     await livro.destroy();
     return res.json({ mensagem: 'Livro excluído com sucesso.' });
+    
   } catch (err) {
+    // Intercepta o erro de chave estrangeira (quando o livro tem histórico de empréstimo)
+    if (err.name === 'SequelizeForeignKeyConstraintError') {
+      return res.status(400).json({ 
+        erro: 'Não é possível excluir este livro pois ele possui um histórico de empréstimos associado.' 
+      });
+    }
+    
+    // Retorna outros erros genéricos
     return res.status(500).json({ erro: err.message });
   }
 };
