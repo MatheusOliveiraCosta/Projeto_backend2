@@ -18,38 +18,31 @@ const atualizarAtrasados = async () => {
 const listar = async (req, res) => {
   try {
     await atualizarAtrasados();
-    const { status, usuario_id, data_inicio, data_fim } = req.query;
+    
+    // 1. Pegue a data_emprestimo da requisição
+    const { status, usuario_id, data_emprestimo } = req.query;
     const where = {};
 
-    // Filtro por Leitor (ID ou Nome)
     if (req.usuario.tipo === 'leitor') {
       where.usuario_id = req.usuario.id;
     } else if (usuario_id) {
-      // Se for número, busca por ID; se for texto, busca por nome do leitor via 'include'
-      if (!isNaN(usuario_id)) {
-        where.usuario_id = usuario_id;
-      } else {
-        // Busca pelo nome do leitor usando o include
-        // Nota: Certifique-se de que o alias no seu include seja 'leitor'
-      }
+      where.usuario_id = usuario_id;
     }
 
     if (status) where.status = status;
 
-    // FILTRO DE DATA (Obrigatório pela rubrica)
-    if (data_inicio && data_fim) {
-      where.data_emprestimo = { [Op.between]: [data_inicio, data_fim] };
-    } else if (data_inicio) {
-      where.data_emprestimo = { [Op.gte]: data_inicio };
+    // 2. A busca exata pela data
+    if (data_emprestimo) {
+      where.data_emprestimo = data_emprestimo; 
     }
 
     const emprestimos = await Emprestimo.findAll({
       where,
       include: [
-        { model: Usuario, as: 'leitor', attributes: ['id', 'nome', 'email'] },
-        { model: Livro, as: 'livro', attributes: ['id', 'titulo', 'autor'] },
+        { model: Usuario, as: 'leitor', attributes: ['id', 'nome', 'email', 'cpf_ra'] },
+        { model: Livro, as: 'livro', attributes: ['id', 'titulo', 'autor', 'isbn'] },
       ],
-      order: [['data_emprestimo', 'DESC']],
+      order: [['created_at', 'DESC']],
     });
     return res.json(emprestimos);
   } catch (err) {

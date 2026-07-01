@@ -7,7 +7,7 @@ export default function Emprestimos() {
   const [lista, setLista] = useState([]);
   const [leitores, setLeitores] = useState([]);
   const [livros, setLivros] = useState([]);
-  const [filtros, setFiltros] = useState({ status: '', usuario_id: '' });
+  const [filtros, setFiltros] = useState({ status: '', usuario_id: '', data_emprestimo: '' });
   const [modal, setModal] = useState(false);
   const [form, setForm] = useState({ usuario_id: '', livro_id: '', data_prevista_devolucao: '' });
   const [erro, setErro] = useState('');
@@ -18,6 +18,10 @@ export default function Emprestimos() {
       const params = {};
       if (filtros.status) params.status = filtros.status;
       if (filtros.usuario_id) params.usuario_id = filtros.usuario_id;
+      
+      // 2. Adicione esta linha para enviar a data
+      if (filtros.data_emprestimo) params.data_emprestimo = filtros.data_emprestimo;
+      
       const { data } = await api.get('/emprestimos', { params });
       setLista(data);
     } catch (e) { setErro(e.response?.data?.erro || 'Erro ao carregar.'); }
@@ -100,10 +104,13 @@ export default function Emprestimos() {
         )}
 
         {/* Filtros de Data */}
-        <input style={styles.input} type="date" title="Data Início" 
-          onChange={e => setFiltros({ ...filtros, data_inicio: e.target.value })} />
-        <input style={styles.input} type="date" title="Data Fim"
-          onChange={e => setFiltros({ ...filtros, data_fim: e.target.value })} />
+        <input 
+          style={styles.input} 
+          type="date" 
+          title="Data do Empréstimo"
+          value={filtros.data_emprestimo}
+          onChange={e => setFiltros({ ...filtros, data_emprestimo: e.target.value })} 
+        />
 
         <button style={styles.btnSecondary} onClick={carregar}>Buscar</button>
       </div>
