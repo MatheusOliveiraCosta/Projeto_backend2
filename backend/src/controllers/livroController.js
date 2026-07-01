@@ -3,19 +3,43 @@ const { Livro } = require('../models');
 
 const listar = async (req, res) => {
   try {
-    // 1. Extraia o isbn do req.query
-    const { titulo, autor, categoria, isbn, disponivel } = req.query; 
+    const { titulo, autor, categoria, disponivel, page } = req.query;
     const where = {};
 
     if (titulo) where.titulo = { [Op.like]: `%${titulo}%` };
     if (autor) where.autor = { [Op.like]: `%${autor}%` };
-    if (categoria) where.categoria = { [Op.like]: `%${categoria}%` };
+    if (categoria) where.categoria = categoria;
     
-    // 2. Adicione a regra do ISBN (busca exata ou parcial)
-    if (isbn) where.isbn = { [Op.like]: `%${isbn}%` };
+    if (disponivel === 'true') {
+      where.quantidade_disponivel = { [Op.gt]: 0 };
+    }
 
-    const livros = await Livro.findAll({ where });
-    return res.json(livros);
+    // --- LÓGICA DE PAGINAÇÃO ---
+    // 1. Pega a página da URL (se não mandar, assume página 1)
+    const paginaAtual = parseInt(page) || 1;
+    
+    // 2. Define quantos livros mostrar por página
+    const limitePorPagina = 5; 
+    
+    // 3. Calcula quantos livros pular
+    const offset = (paginaAtual - 1) * limitePorPagina;
+
+    // 4. Usa o findAndCountAll (ele devolve a lista E o total de livros no banco)
+    const { count, rows: livros } = await Livro.findAndCountAll({
+      where,
+      limit: limitePorPagina,
+      offset: offset,
+      order: [['titulo', 'ASC']],
+    });
+
+    // 5. Retorna um objeto mais inteligente para o Frontend montar os botões
+    return res.json({
+      totalItems: count,
+      totalPages: Math.ceil(count / limitePorPagina),
+      currentPage: paginaAtual,
+      livros: livros // <- Esta é a lista real de livros
+    });
+
   } catch (err) {
     return res.status(500).json({ erro: err.message });
   }

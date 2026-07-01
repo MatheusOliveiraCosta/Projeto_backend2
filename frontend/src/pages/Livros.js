@@ -13,24 +13,35 @@ export default function Livros() {
   const [editId, setEditId] = useState(null);
   const [erro, setErro] = useState('');
   const [loading, setLoading] = useState(false);
+  const [pagina, setPagina] = useState(1);
+  const [totalPaginas, setTotalPaginas] = useState(1);
 
  const carregar = async () => {
-    try {
-      const params = {};
-      if (filtros.titulo) params.titulo = filtros.titulo;
-      if (filtros.autor) params.autor = filtros.autor;
-      if (filtros.categoria) params.categoria = filtros.categoria;
-      
-      // 2. Adicione esta linha para enviar o ISBN para a API
-      if (filtros.isbn) params.isbn = filtros.isbn; 
-      
-      if (filtros.disponivel !== '') params.disponivel = filtros.disponivel;
-      const { data } = await api.get('/livros', { params });
-      setLivros(data);
-    } catch (e) { setErro(e.response?.data?.erro || 'Erro ao carregar livros.'); }
-  };
+  try {
+    const params = {};
+    if (filtros.titulo) params.titulo = filtros.titulo;
+    if (filtros.autor) params.autor = filtros.autor;
+    if (filtros.categoria) params.categoria = filtros.categoria;
+    if (filtros.isbn) params.isbn = filtros.isbn; 
+    if (filtros.disponivel !== '') params.disponivel = filtros.disponivel;
+    
+    // -> A NOVA LINHA AQUI: Envia a página atual para a API
+    params.page = pagina; 
 
-  useEffect(() => { carregar(); }, []);
+    const { data } = await api.get('/livros', { params });
+    
+    // -> AS DUAS LINHAS ALTERADAS AQUI: 
+    setLivros(data.livros || []); // Pega a matriz de livros que veio dentro do objeto
+    setTotalPaginas(data.totalPages); // Atualiza o total de páginas para os botões
+
+  } catch (e) { 
+    setErro(e.response?.data?.erro || 'Erro ao carregar livros.'); 
+  }
+};
+
+  useEffect(() => {
+  carregar();
+}, [pagina]); // <- O número da página tem que estar dentro das chaves aqui!
 
   const abrirNovo = () => { setForm(EMPTY); setEditId(null); setModal(true); setErro(''); };
   const abrirEditar = (l) => { setForm({ ...l }); setEditId(l.id); setModal(true); setErro(''); };
@@ -116,6 +127,28 @@ export default function Livros() {
             {livros.length === 0 && <tr><td colSpan={8} style={{ ...styles.td, textAlign: 'center', color: '#718096' }}>Nenhum livro encontrado.</td></tr>}
           </tbody>
         </table>
+        {/* CONTROLES DE PAGINAÇÃO */}
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '20px', paddingBottom: '20px' }}>
+      <button 
+        style={styles.btnSecondary} 
+        disabled={pagina === 1} 
+        onClick={() => setPagina(pagina - 1)}
+      >
+        Anterior
+      </button>
+      
+      <span style={{ fontWeight: 'bold' }}>
+        Página {pagina} de {totalPaginas}
+      </span>
+      
+      <button 
+        style={styles.btnSecondary} 
+        disabled={pagina === totalPaginas} 
+        onClick={() => setPagina(pagina + 1)}
+      >
+        Próxima
+      </button>
+    </div>
       </div>
 
       {/* Modal */}
