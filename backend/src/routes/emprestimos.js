@@ -24,15 +24,12 @@ const { authMiddleware, authorize } = require('../middleware/auth');
  *           enum: [em_aberto, devolvido, atrasado]
  *       - in: query
  *         name: usuario_id
- *         schema:
- *           type: integer
- *       - in: query
- *         name: data_inicio
+ *         description: ID numérico ou Nome parcial do leitor
  *         schema:
  *           type: string
- *           format: date
  *       - in: query
- *         name: data_fim
+ *         name: data_emprestimo
+ *         description: Data exata em que o empréstimo foi realizado
  *         schema:
  *           type: string
  *           format: date
