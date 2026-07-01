@@ -19,19 +19,35 @@ const listar = async (req, res) => {
   try {
     await atualizarAtrasados();
     
-    // 1. Pegue a data_emprestimo da requisição
     const { status, usuario_id, data_emprestimo } = req.query;
     const where = {};
+    
+    // Preparamos o include do leitor separadamente para podermos injetar um 'where' nele se necessário
+    const includeLeitor = { 
+      model: Usuario, 
+      as: 'leitor', 
+      attributes: ['id', 'nome', 'email', 'cpf_ra'] 
+    };
 
+    // 1. Lógica do Filtro de Leitor (ID vs Nome)
     if (req.usuario.tipo === 'leitor') {
       where.usuario_id = req.usuario.id;
     } else if (usuario_id) {
-      where.usuario_id = usuario_id;
+      if (!isNaN(usuario_id)) {
+        // Se o usuário digitou um NÚMERO (ex: 2), busca direto na tabela de Empréstimos
+        where.usuario_id = usuario_id;
+      } else {
+        // Se o usuário digitou TEXTO (ex: "matheus"), busca dentro da tabela de Usuários vinculada
+        includeLeitor.where = {
+          nome: { [Op.like]: `%${usuario_id}%` }
+        };
+      }
     }
 
+    // 2. Filtro de Status
     if (status) where.status = status;
 
-    // 2. A busca exata pela data
+    // 3. Filtro da Data Exata
     if (data_emprestimo) {
       where.data_emprestimo = data_emprestimo; 
     }
@@ -39,11 +55,12 @@ const listar = async (req, res) => {
     const emprestimos = await Emprestimo.findAll({
       where,
       include: [
-        { model: Usuario, as: 'leitor', attributes: ['id', 'nome', 'email', 'cpf_ra'] },
+        includeLeitor, // Adicionamos o leitor (com ou sem filtro de nome embutido)
         { model: Livro, as: 'livro', attributes: ['id', 'titulo', 'autor', 'isbn'] },
       ],
       order: [['created_at', 'DESC']],
     });
+    
     return res.json(emprestimos);
   } catch (err) {
     return res.status(500).json({ erro: err.message });
