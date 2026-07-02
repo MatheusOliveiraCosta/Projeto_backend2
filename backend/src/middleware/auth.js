@@ -16,14 +16,14 @@ const authMiddleware = (req, res, next) => {
 };
 
 const authorize = (...tipos) => (req, res, next) => {
-  // Vamos ver o que tem dentro do req.usuario no terminal
+  
   console.log("PAYLOAD DO TOKEN:", req.usuario); 
 
-  // O uso do ?. evita que o servidor quebre se req.usuario vier vazio
+  
   const tipoUsuario = String(req.usuario?.tipo).toLowerCase().trim();
 
   if (!tipos.includes(tipoUsuario)) {
-    // AQUI ESTÁ A MÁGICA: Vamos cuspir o erro na tela do React!
+    
     return res.status(403).json({ 
       erro: `Acesso negado.` 
     });

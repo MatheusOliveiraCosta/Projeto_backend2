@@ -1,120 +1,262 @@
-# 📚 Sistema de Gerenciamento de Biblioteca
+# 📚 Sistema de Gerenciamento de Biblioteca — Hogwarts
 
-## Tecnologias
-- **Backend:** Node.js, Express, Sequelize, MySQL, JWT, Swagger
-- **Frontend:** React, Axios, React Router
+API REST com Node.js/Express + Frontend React com tema Harry Potter.
 
 ---
 
-## ⚙️ Configuração
+## ✅ Pré-requisitos
 
-### 1. Banco de Dados (MySQL)
-Crie o banco de dados no MySQL:
+Antes de começar, instale:
+
+| Ferramenta | Versão mínima | Download |
+|------------|--------------|---------|
+| Node.js | 18+ | https://nodejs.org |
+| npm | 9+ | (vem com o Node.js) |
+| MySQL | 8.0+ | https://dev.mysql.com/downloads/ |
+| Git | qualquer | https://git-scm.com |
+| Docker *(opcional)* | 24+ | https://www.docker.com |
+
+---
+
+## 🚀 Opção 1 — Rodar sem Docker (manual)
+
+### 1. Banco de dados MySQL
+
+Abra o MySQL e execute:
+
 ```sql
 CREATE DATABASE biblioteca_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-### 2. Backend
+### 2. Configurar o Backend
+
+Entre na pasta do backend e copie o arquivo de ambiente:
 
 ```bash
 cd backend
-npm install
-cp .env.example .env
-# Edite o .env com suas credenciais MySQL
-npm run seed      # Cria tabelas e popula com dados iniciais
-npm run dev       # Inicia em modo desenvolvimento (porta 3001)
 ```
 
-### 3. Frontend
+Crie o arquivo `.env` na raiz do backend com o conteúdo abaixo (ajuste usuário e senha conforme seu MySQL):
+
+```env
+PORT=3001
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=biblioteca_db
+DB_USER=root
+DB_PASS=root
+JWT_SECRET=sua_chave_secreta_jwt_aqui_mude_isso
+JWT_EXPIRES_IN=8h
+```
+
+Instale as dependências:
+
+```bash
+npm install
+```
+
+Popule o banco com os dados iniciais (cria as tabelas e os usuários de teste):
+
+```bash
+npm run seed
+```
+
+> ⚠️ O seed **apaga e recria** todas as tabelas. Use apenas na primeira vez ou quando quiser resetar o banco.
+
+Inicie o servidor:
+
+```bash
+# Produção
+npm start
+
+# Desenvolvimento (reinicia automaticamente ao salvar)
+npm run dev
+```
+
+A API estará disponível em: **http://localhost:3001**
+Documentação Swagger: **http://localhost:3001/api-docs**
+
+---
+
+### 3. Configurar o Frontend
+
+Em outro terminal, entre na pasta do frontend:
 
 ```bash
 cd frontend
 npm install
-npm start         # Inicia na porta 3000
+npm start
+```
+
+O sistema estará disponível em: **http://localhost:3000**
+
+---
+
+## 🐳 Opção 2 — Rodar com Docker (recomendado)
+
+Não precisa instalar MySQL nem configurar o banco manualmente. O Docker cuida de tudo.
+
+### 1. Certifique-se de estar na pasta do backend:
+
+```bash
+cd backend
+```
+
+### 2. Suba os containers:
+
+```bash
+docker-compose up --build
+```
+
+Isso irá:
+- Criar um container MySQL 8.0 na porta `3307`
+- Criar um container com a API Node.js na porta `3001`
+- Aguardar o banco estar saudável antes de iniciar a API
+
+### 3. Popular o banco (primeira vez):
+
+Com os containers rodando, abra **outro terminal** e execute:
+
+```bash
+docker exec -it biblioteca_api_docker npm run seed
+```
+
+### 4. Iniciar o Frontend normalmente:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+O sistema estará disponível em: **http://localhost:3000**
+
+### Parar os containers:
+
+```bash
+docker-compose down
+```
+
+Para parar **e apagar os dados do banco**:
+
+```bash
+docker-compose down -v
 ```
 
 ---
 
-## 🔑 Contas de Teste (senha: `123456`)
+## 🔑 Contas de Teste
 
-| Usuário | Email | Perfil |
-|---------|-------|--------|
-| Administrador | admin@biblioteca.com | Acesso total |
-| Bibliotecária | biblio@biblioteca.com | Livros, leitores e empréstimos |
-| João Leitor | joao@email.com | Apenas consulta |
-| Ana Leitora | ana@email.com | Apenas consulta |
+Todas as contas usam a senha: **`123456`**
 
----
-
-## 📖 Documentação da API (Swagger)
-Acesse: [http://localhost:3001/api-docs](http://localhost:3001/api-docs)
+| E-mail | Perfil | Acesso |
+|--------|--------|--------|
+| admin@biblioteca.com | ⚡ Administrador | Total — gerencia tudo |
+| biblio@biblioteca.com | 🐍 Bibliotecário | Livros, leitores e empréstimos |
+| joao@email.com | 🦅 Leitor | Consulta livros e seus empréstimos |
+| ana@email.com | 🦅 Leitor | Consulta livros e seus empréstimos |
 
 ---
 
 ## 🌐 Endpoints da API
 
 ### Autenticação
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| POST | /auth/login | Login e geração de JWT |
-| GET | /auth/me | Dados do usuário logado |
+| Método | Rota | Descrição | Acesso |
+|--------|------|-----------|--------|
+| POST | `/auth/login` | Login e geração de token JWT | Público |
+| GET | `/auth/me` | Dados do usuário logado | Autenticado |
 
 ### Livros
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | /livros | Lista/filtra livros |
-| GET | /livros/:id | Busca por ID |
-| POST | /livros | Cadastra livro |
-| PUT | /livros/:id | Atualiza livro |
-| DELETE | /livros/:id | Exclui livro (admin) |
+| Método | Rota | Descrição | Acesso |
+|--------|------|-----------|--------|
+| GET | `/livros` | Lista/filtra livros com paginação | Todos |
+| GET | `/livros/:id` | Busca livro por ID | Todos |
+| POST | `/livros` | Cadastra novo livro | Admin / Bibliotecário |
+| PUT | `/livros/:id` | Atualiza livro | Admin / Bibliotecário |
+| DELETE | `/livros/:id` | Exclui livro | Admin |
 
-**Filtros disponíveis:** `?titulo=` `?autor=` `?categoria=` `?isbn=` `?disponivel=true/false`
+**Filtros disponíveis:** `?titulo=` `?autor=` `?categoria=` `?isbn=` `?disponivel=true` `?page=1`
 
 ### Usuários
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | /usuarios | Lista usuários |
-| GET | /usuarios/:id | Busca por ID |
-| POST | /usuarios | Cria usuário |
-| PUT | /usuarios/:id | Atualiza usuário |
-| DELETE | /usuarios/:id | Exclui usuário (admin) |
+| Método | Rota | Descrição | Acesso |
+|--------|------|-----------|--------|
+| GET | `/usuarios` | Lista usuários com paginação | Admin / Bibliotecário |
+| GET | `/usuarios/:id` | Busca por ID | Autenticado |
+| POST | `/usuarios` | Cria usuário | Admin / Bibliotecário |
+| PUT | `/usuarios/:id` | Atualiza usuário | Admin / Bibliotecário |
+| DELETE | `/usuarios/:id` | Exclui usuário | Admin |
 
-**Filtros disponíveis:** `?tipo=` `?status=` `?nome=`
+**Filtros disponíveis:** `?nome=` `?cpf_ra=` `?tipo=` `?status=` `?page=1`
 
 ### Empréstimos
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | /emprestimos | Lista empréstimos |
-| GET | /emprestimos/atrasados | Empréstimos em atraso |
-| GET | /emprestimos/:id | Busca por ID |
-| POST | /emprestimos | Registra empréstimo |
-| PATCH | /emprestimos/:id/devolver | Registra devolução |
+| Método | Rota | Descrição | Acesso |
+|--------|------|-----------|--------|
+| GET | `/emprestimos` | Lista empréstimos com paginação | Todos* |
+| GET | `/emprestimos/atrasados` | Empréstimos em atraso | Admin / Bibliotecário |
+| GET | `/emprestimos/:id` | Busca por ID | Todos* |
+| POST | `/emprestimos` | Registra empréstimo | Admin / Bibliotecário |
+| PATCH | `/emprestimos/:id/devolver` | Registra devolução | Admin / Bibliotecário |
 
-**Filtros disponíveis:** `?status=em_aberto/devolvido/atrasado` `?usuario_id=` `?data_inicio=` `?data_fim=`
+**Filtros disponíveis:** `?status=em_aberto|devolvido|atrasado` `?usuario_id=` `?data_emprestimo=` `?page=1`
 
----
+> *Leitor vê apenas os próprios empréstimos.
 
-## 🔒 Controle de Acesso
-
-| Funcionalidade | Admin | Bibliotecário | Leitor |
-|---------------|-------|---------------|--------|
-| Cadastrar/editar livros | ✅ | ✅ | ❌ |
-| Excluir livros | ✅ | ❌ | ❌ |
-| Visualizar livros | ✅ | ✅ | ✅ |
-| Cadastrar/editar leitores | ✅ | ✅ | ❌ |
-| Excluir usuários | ✅ | ❌ | ❌ |
-| Definir tipo de usuário | ✅ | ❌ | ❌ |
-| Registrar empréstimos | ✅ | ✅ | ❌ |
-| Registrar devoluções | ✅ | ✅ | ❌ |
-| Ver todos os empréstimos | ✅ | ✅ | ❌ |
-| Ver próprios empréstimos | ✅ | ✅ | ✅ |
+### Dashboard
+| Método | Rota | Descrição | Acesso |
+|--------|------|-----------|--------|
+| GET | `/dashboard/stats` | Total de livros e top 5 mais emprestados | Autenticado |
 
 ---
 
-## 📋 Regras de Negócio Implementadas
-- Livro só pode ser emprestado se houver quantidade disponível
-- Quantidade disponível diminui no empréstimo e aumenta na devolução
-- Leitor inativo não pode realizar empréstimo
-- Empréstimos atrasados são detectados automaticamente
+## 🔒 Regras de Negócio
+
+- Livro só pode ser emprestado se houver exemplares disponíveis
+- Ao emprestar, `quantidade_disponivel` diminui automaticamente
+- Ao devolver, `quantidade_disponivel` aumenta automaticamente
+- Leitor com status **inativo** não pode realizar empréstimos
+- Empréstimos com data vencida são marcados como **atrasado** automaticamente
 - Leitor só visualiza seus próprios empréstimos
-- Bibliotecário não pode alterar permissões nem excluir admins
+- Apenas o Administrador pode excluir livros, usuários e alterar o tipo de acesso
+
+---
+
+## 📖 Documentação Swagger
+
+Com o backend rodando, acesse:
+
+```
+http://localhost:3001/api-docs
+```
+
+Para autenticar no Swagger:
+1. Use `POST /auth/login` para obter o token
+2. Clique no botão **Authorize** (cadeado no topo)
+3. Digite: `Bearer SEU_TOKEN_AQUI`
+
+---
+
+## 🐛 Problemas Comuns
+
+**Erro: `Can't connect to MySQL`**
+- Verifique se o MySQL está rodando
+- Confirme usuário e senha no `.env`
+- Certifique-se que o banco `biblioteca_db` foi criado
+
+**Erro: `Module not found: ./theme`**
+- O arquivo `theme.js` precisa estar em `frontend/src/theme.js`
+- Não coloque fora da pasta `src/`
+
+**Porta 3000 ou 3001 já em uso**
+```bash
+# Windows
+netstat -ano | findstr :3001
+taskkill /PID <numero_do_pid> /F
+
+# Mac/Linux
+lsof -i :3001
+kill -9 <numero_do_pid>
+```
+
+**Docker: banco não conecta na primeira vez**
+- O `docker-compose` já tem healthcheck configurado — aguarde ~30 segundos até o MySQL estar pronto
+- Se persistir: `docker-compose down -v` e suba novamente com `docker-compose up --build`

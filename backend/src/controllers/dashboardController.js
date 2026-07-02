@@ -2,10 +2,10 @@ const { Livro, Emprestimo } = require('../models');
 
 const obterDadosDashboard = async (req, res) => {
   try {
-    // 1. Conta o total de livros cadastrados no acervo
+    
     const totalLivros = await Livro.count();
 
-    // 2. Agrupa os empréstimos por livro_id, conta e traz o título do livro
+    
     const maisEmprestadosRaw = await Emprestimo.findAll({
       attributes: [
         'livro_id',
@@ -17,7 +17,7 @@ const obterDadosDashboard = async (req, res) => {
       limit: 5 // Traz apenas o Top 5
     });
 
-    // 3. Formata os dados em um JSON limpo para o React ler sem dificuldades
+    
     const maisEmprestados = maisEmprestadosRaw.map(item => ({
       titulo: item.livro?.titulo || 'Livro Removido',
       quantidade: parseInt(item.get('qtd')) || 0

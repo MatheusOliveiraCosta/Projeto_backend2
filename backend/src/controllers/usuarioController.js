@@ -4,7 +4,7 @@ const { Usuario } = require('../models');
 
 const listar = async (req, res) => {
   try {
-    // 1. Adicionado o 'page' na desestruturação
+    
     const { tipo, status, nome, cpf_ra, page } = req.query; 
     const where = {};
     
@@ -20,7 +20,7 @@ const listar = async (req, res) => {
 
     const offset = (paginaAtual - 1) * limitePorPagina;
 
-    // 2. Trocamos findAll por findAndCountAll e adicionamos limit e offset
+    
     const { count, rows: usuarios } = await Usuario.findAndCountAll({
       where,
       limit: limitePorPagina,
@@ -29,7 +29,7 @@ const listar = async (req, res) => {
       order: [['nome', 'ASC']],
     });
 
-    // 3. Retornamos o objeto estruturado para o frontend
+    
     return res.json({
       totalItems: count,
       totalPages: Math.ceil(count / limitePorPagina),

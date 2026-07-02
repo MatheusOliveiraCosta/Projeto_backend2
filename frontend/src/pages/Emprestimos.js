@@ -106,7 +106,7 @@ export default function Emprestimos() {
         <input style={base.input} type="date" title="Data do Empréstimo"
           value={filtros.data_emprestimo}
           onChange={e => setFiltros({ ...filtros, data_emprestimo: e.target.value })} />
-        <button style={base.btnSecondary} onClick={carregar}>🔍 Buscar</button>
+        <button style={base.btnSecondary} onClick={carregar}>Buscar</button>
       </div>
 
       {/* Tabela */}

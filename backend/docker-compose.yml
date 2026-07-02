@@ -9,7 +9,7 @@ services:
       - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
-    # 1. Adicionamos o Healthcheck para testar se o banco já está aceitando conexões
+
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
@@ -27,8 +27,8 @@ services:
       - DB_PASS=root
       - DB_NAME=biblioteca_db
       - DB_PORT=3306
-      - JWT_SECRET=${JWT_SECRET:-minhachavesecreta123} # Fallback pro JWT não ficar vazio
-    # 2. Falamos pra API esperar o banco ficar "healthy" antes de tentar ligar
+      - JWT_SECRET=${JWT_SECRET:-minhachavesecreta123} 
+  
     depends_on:
       db:
         condition: service_healthy

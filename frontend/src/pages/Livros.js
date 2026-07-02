@@ -123,7 +123,7 @@ export default function Livros() {
             ))}
             {livros.length === 0 && (
               <tr><td colSpan={8} style={{ ...base.td, textAlign: 'center', color: 'rgba(245,230,200,0.35)', fontStyle: 'italic', padding: 32 }}>
-                Nenhum tomo encontrado no acervo.
+                Nenhum Livro encontrado no acervo.
               </td></tr>
             )}
           </tbody>
@@ -141,7 +141,7 @@ export default function Livros() {
       {modal && (
         <div style={base.overlay}>
           <div style={base.modal}>
-            <h3 style={base.modalTitle}>{editId ? '✦ Editar Tomo' : '✦ Catalogar Novo Tomo'}</h3>
+            <h3 style={base.modalTitle}>{editId ? '✦ Editar Livro' : '✦ Catalogar Novo Livro'}</h3>
             <form onSubmit={salvar}>
               {[
                 ['Título *', 'titulo', 'text', true],

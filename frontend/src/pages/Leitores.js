@@ -68,8 +68,8 @@ export default function Leitores() {
   return (
     <div style={base.page}>
       <div style={base.header}>
-        <h2 style={base.sectionTitle}>🧙 Bruxos Registrados</h2>
-        <button style={base.btnPrimary} onClick={abrirNovo}>✦ Novo Bruxo</button>
+        <h2 style={base.sectionTitle}>Usuários Registrados</h2>
+        <button style={base.btnPrimary} onClick={abrirNovo}>✦ Novo Usuário</button>
       </div>
 
       <div style={base.filtros}>
@@ -88,7 +88,7 @@ export default function Leitores() {
           <option value="ativo">Ativo</option>
           <option value="inativo">Inativo</option>
         </select>
-        <button style={base.btnSecondary} onClick={carregar}>🔍 Buscar</button>
+        <button style={base.btnSecondary} onClick={carregar}>Buscar</button>
       </div>
 
       <div style={base.tableWrap}>
@@ -126,7 +126,7 @@ export default function Leitores() {
             })}
             {lista.length === 0 && (
               <tr><td colSpan={7} style={{ ...base.td, textAlign: 'center', color: 'rgba(245,230,200,0.35)', fontStyle: 'italic', padding: 32 }}>
-                Nenhum bruxo encontrado.
+                Nenhum usuário encontrado.
               </td></tr>
             )}
           </tbody>
@@ -143,7 +143,7 @@ export default function Leitores() {
       {modal && (
         <div style={base.overlay}>
           <div style={base.modal}>
-            <h3 style={base.modalTitle}>{editId ? '✦ Editar Bruxo' : '✦ Registrar Novo Bruxo'}</h3>
+            <h3 style={base.modalTitle}>{editId ? '✦ Editar Usuário' : '✦ Registrar Novo Usuário'}</h3>
             <form onSubmit={salvar}>
               {[
                 ['Nome *', 'nome', 'text', true],

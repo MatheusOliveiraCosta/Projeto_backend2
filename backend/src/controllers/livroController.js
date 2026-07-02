@@ -15,15 +15,14 @@ const listar = async (req, res) => {
     }
 
     // --- LÓGICA DE PAGINAÇÃO ---
-    // 1. Pega a página da URL (se não mandar, assume página 1)
     const paginaAtual = parseInt(page) || 1;
     
     const limitePorPagina = req.query.limit ? parseInt(req.query.limit) : 5;
     
-    // 3. Calcula quantos livros pular
+    
     const offset = (paginaAtual - 1) * limitePorPagina;
 
-    // 4. Usa o findAndCountAll (ele devolve a lista E o total de livros no banco)
+  
     const { count, rows: livros } = await Livro.findAndCountAll({
       where,
       limit: limitePorPagina,
@@ -31,7 +30,7 @@ const listar = async (req, res) => {
       order: [['titulo', 'ASC']],
     });
 
-    // 5. Retorna um objeto mais inteligente para o Frontend montar os botões
+    
     return res.json({
       totalItems: count,
       totalPages: Math.ceil(count / limitePorPagina),

@@ -1,7 +1,7 @@
 const { Op } = require('sequelize');
 const { Emprestimo, Livro, Usuario } = require('../models');
 
-// Atualiza status de emprestimos atrasados automaticamente
+
 const atualizarAtrasados = async () => {
   const hoje = new Date().toISOString().split('T')[0];
   await Emprestimo.update(
@@ -19,7 +19,7 @@ const listar = async (req, res) => {
   try {
     await atualizarAtrasados();
     
-    // 1. Adicionado o 'page' na desestruturação dos parâmetros da URL
+    
     const { status, usuario_id, data_emprestimo, page } = req.query;
     const where = {};
     
@@ -52,7 +52,7 @@ const listar = async (req, res) => {
     const limitePorPagina = 5; // Mostra 5 empréstimos por página
     const offset = (paginaAtual - 1) * limitePorPagina;
 
-    // 2. Trocamos o findAll por findAndCountAll e adicionamos limit e offset
+  
     const { count, rows: emprestimos } = await Emprestimo.findAndCountAll({
       where,
       limit: limitePorPagina,
