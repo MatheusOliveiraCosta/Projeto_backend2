@@ -8,7 +8,7 @@ const EMPTY = { nome: '', email: '', cpf_ra: '', telefone: '', endereco: '', tip
 export default function Leitores() {
   const { isAdmin, canEdit } = useAuth();
   const [lista, setLista]         = useState([]);
-  const [filtros, setFiltros]     = useState({ nome: '', cpf_ra: '', tipo: 'leitor', status: '' });
+  const [filtros, setFiltros]     = useState({ nome: '', cpf_ra: '', tipo: '', status: '' });
   const [modal, setModal]         = useState(false);
   const [form, setForm]           = useState(EMPTY);
   const [editId, setEditId]       = useState(null);
@@ -79,7 +79,10 @@ export default function Leitores() {
           onChange={e => setFiltros({ ...filtros, cpf_ra: e.target.value })} />
         <select style={base.input} value={filtros.tipo} onChange={e => setFiltros({ ...filtros, tipo: e.target.value })}>
           <option value="">Todas os tipos</option>
-          <option value="administrador">Administrador</option>
+          
+          {/* A opção abaixo só será desenhada se o usuário for Administrador */}
+          {isAdmin() && <option value="administrador">Administrador</option>}
+          
           <option value="bibliotecario">Bibliotecário</option>
           <option value="leitor">Leitor</option>
         </select>

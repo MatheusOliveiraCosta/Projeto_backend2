@@ -13,6 +13,16 @@ const listar = async (req, res) => {
     if (nome) where.nome = { [Op.like]: `%${nome}%` };
     if (cpf_ra) where.cpf_ra = { [Op.like]: `%${cpf_ra}%` };
 
+    if (req.usuario.tipo === 'bibliotecario') {
+      if (!tipo) {
+        // Se a busca for "Todas as Casas", traz todo mundo MENOS o administrador
+        where.tipo = { [Op.ne]: 'administrador' }; 
+      } else if (tipo === 'administrador') {
+        // Se tentarem burlar pela URL, força a pesquisa a não achar nada
+        where.tipo = 'bloqueado'; 
+      }
+    }
+
     // --- LÓGICA DE PAGINAÇÃO ---
     const paginaAtual = parseInt(page) || 1;
 
