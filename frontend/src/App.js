@@ -52,3 +52,7 @@ function App() {
 }
 
 export default App;
+
+//docker compose start
+//docker compose stop
+//frontend: npm start

@@ -260,3 +260,15 @@ kill -9 <numero_do_pid>
 **Docker: banco não conecta na primeira vez**
 - O `docker-compose` já tem healthcheck configurado — aguarde ~30 segundos até o MySQL estar pronto
 - Se persistir: `docker-compose down -v` e suba novamente com `docker-compose up --build`
+
+### ⚠️ Atenção Usuários de Windows (Erro no Docker)
+
+Se ao rodar o comando `docker compose up --build -d` o container do backend falhar silenciosamente ou apresentar o erro `exec /usr/local/bin/docker-entrypoint.sh: invalid argument` nos logs, isso ocorre devido ao formato de quebra de linha do Windows (CRLF).
+
+Como o container utiliza um ambiente Linux (Alpine), os arquivos de configuração precisam estar no formato LF.
+
+**Como resolver:**
+1. Abra os arquivos `Dockerfile` e `package.json` (dentro da pasta backend) no VS Code.
+2. Na barra inferior direita, clique em **CRLF** e altere para **LF**.
+3. Salve os arquivos e rode o comando de build novamente:
+   `docker compose up --build -d`
