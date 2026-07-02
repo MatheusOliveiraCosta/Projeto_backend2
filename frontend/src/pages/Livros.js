@@ -49,7 +49,7 @@ export default function Livros() {
   };
 
   const excluir = async (id) => {
-    if (!window.confirm('Remover este tomo do acervo?')) return;
+    if (!window.confirm('Remover este livro do acervo?')) return;
     try { await api.delete(`/livros/${id}`); carregar(); }
     catch (err) { alert(err.response?.data?.erro || 'Erro ao excluir.'); }
   };
@@ -70,7 +70,7 @@ export default function Livros() {
         </div>
         {canEdit() && (
           <button style={base.btnPrimary} onClick={abrirNovo}>
-            ✦ Catalogar Novo Tomo
+            ✦ Catalogar Novo Livro
           </button>
         )}
       </div>
@@ -84,7 +84,7 @@ export default function Livros() {
             onChange={e => setFiltros({ ...filtros, [f]: e.target.value })} />
         ))}
         <select style={base.input} value={filtros.disponivel} onChange={e => setFiltros({ ...filtros, disponivel: e.target.value })}>
-          <option value="">Todos os Tomos</option>
+          <option value="">Todos os Livros</option>
           <option value="true">Disponíveis</option>
           <option value="false">Indisponíveis</option>
         </select>

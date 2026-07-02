@@ -50,7 +50,7 @@ export default function Leitores() {
   };
 
   const excluir = async (id) => {
-    if (!window.confirm('Remover este bruxo do sistema?')) return;
+    if (!window.confirm('Remover este usuário do sistema?')) return;
     try { await api.delete(`/usuarios/${id}`); carregar(); }
     catch (err) { alert(err.response?.data?.erro || 'Erro ao excluir.'); }
   };
@@ -73,12 +73,12 @@ export default function Leitores() {
       </div>
 
       <div style={base.filtros}>
-        <input style={base.input} placeholder="Nome do bruxo..." value={filtros.nome}
+        <input style={base.input} placeholder="Nome do usuário..." value={filtros.nome}
           onChange={e => setFiltros({ ...filtros, nome: e.target.value })} />
         <input style={base.input} placeholder="CPF / RA..." value={filtros.cpf_ra}
           onChange={e => setFiltros({ ...filtros, cpf_ra: e.target.value })} />
         <select style={base.input} value={filtros.tipo} onChange={e => setFiltros({ ...filtros, tipo: e.target.value })}>
-          <option value="">Todas as Casas</option>
+          <option value="">Todas os tipos</option>
           <option value="administrador">Administrador</option>
           <option value="bibliotecario">Bibliotecário</option>
           <option value="leitor">Leitor</option>
@@ -163,7 +163,7 @@ export default function Leitores() {
 
               {isAdmin() && (
                 <div style={base.group}>
-                  <label style={base.label}>Perfil / Casa</label>
+                  <label style={base.label}>Perfil / Tipo</label>
                   <select style={base.inputFull} value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>
                     <option value="leitor"> Leitor (Corvinal)</option>
                     <option value="bibliotecario"> Bibliotecário (Sonserina)</option>
