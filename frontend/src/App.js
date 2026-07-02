@@ -5,6 +5,7 @@ import Navbar from './components/Navbar';
 import Login from './pages/Login';
 import Livros from './pages/Livros';
 import Leitores from './pages/Leitores';
+import Usuarios from './pages/Usuarios';
 import Emprestimos from './pages/Emprestimos';
 import Dashboard from './pages/Dashboard';
 import { C } from './theme';
@@ -41,7 +42,7 @@ function App() {
           <Route path="/" element={<PrivateRoute><Layout><Dashboard /></Layout></PrivateRoute>} />
           <Route path="/livros" element={<PrivateRoute><Layout><Livros /></Layout></PrivateRoute>} />
           <Route path="/leitores" element={<PrivateRoute roles={['administrador', 'bibliotecario']}><Layout><Leitores /></Layout></PrivateRoute>} />
-          <Route path="/usuarios" element={<PrivateRoute roles={['administrador']}><Layout><Leitores /></Layout></PrivateRoute>} />
+          <Route path="/usuarios" element={<PrivateRoute roles={['administrador']}><Layout><Usuarios /></Layout></PrivateRoute>} />
           <Route path="/emprestimos" element={<PrivateRoute><Layout><Emprestimos /></Layout></PrivateRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

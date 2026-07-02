@@ -34,9 +34,11 @@ export default function Navbar() {
         <div style={styles.links}>
           {link('/', 'Painel')}
           {link('/livros', 'Acervo')}
-          {canEdit() && link('/leitores', 'Bruxos')}
-          {link('/emprestimos', usuario?.tipo === 'leitor' ? 'Meus Empréstimos' : 'Empréstimos',)}
-          {isAdmin() && link('/usuarios', 'Usuários')}
+          
+          {/* Lógica inteligente para separar Admin de Bibliotecário */}
+          {isAdmin() ? link('/usuarios', 'Usuários') : (canEdit() && link('/leitores', 'Leitores'))}
+          
+          {link('/emprestimos', usuario?.tipo === 'leitor' ? 'Meus Empréstimos' : 'Empréstimos')}
         </div>
 
         {/* Usuário */}

@@ -33,7 +33,7 @@ export default function Dashboard() {
           <div>
             <p style={styles.statLabel}>Acervo Total</p>
             <p style={styles.statValue}>{dados.totalLivros}</p>
-            <p style={styles.statSub}>Tomos Cadastrados</p>
+            <p style={styles.statSub}>Livros Cadastrados</p>
           </div>
         </div>
       </div>

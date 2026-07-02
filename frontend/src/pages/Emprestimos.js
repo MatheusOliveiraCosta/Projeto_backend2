@@ -165,7 +165,7 @@ export default function Emprestimos() {
                 <label style={base.label}>Leitor *</label>
                 <select style={base.inputFull} required value={form.usuario_id}
                   onChange={e => setForm({ ...form, usuario_id: e.target.value })}>
-                  <option value="">Selecione o bruxo leitor</option>
+                  <option value="">Selecione o leitor</option>
                   {leitores.map(l => <option key={l.id} value={l.id}>{l.nome} ({l.cpf_ra})</option>)}
                 </select>
               </div>
