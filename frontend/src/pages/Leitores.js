@@ -6,7 +6,7 @@ import { C, F, base, perfilBadge } from '../theme';
 const EMPTY = { nome: '', email: '', cpf_ra: '', telefone: '', endereco: '', tipo: 'leitor', senha: '', status: 'ativo' };
 
 export default function Leitores() {
-  const { isAdmin, canEdit } = useAuth();
+  const { usuario, isAdmin, canEdit } = useAuth();
   const [lista, setLista]         = useState([]);
   const [filtros, setFiltros]     = useState({ nome: '', cpf_ra: '', tipo: '', status: '' });
   const [modal, setModal]         = useState(false);
@@ -54,6 +54,9 @@ export default function Leitores() {
     try { await api.delete(`/usuarios/${id}`); carregar(); }
     catch (err) { alert(err.response?.data?.erro || 'Erro ao excluir.'); }
   };
+
+  // Mesma regra da API: bibliotecário edita leitores e o próprio cadastro
+  const podeEditar = (u) => isAdmin() || u.tipo === 'leitor' || u.id === usuario?.id;
 
   const perfilDe = (tipo) => perfilBadge[tipo] || perfilBadge.leitor;
 
@@ -121,7 +124,7 @@ export default function Leitores() {
                   </td>
                   <td style={base.td}><span style={statusBadge(u.status)}>{u.status}</span></td>
                   <td style={base.td}>
-                    <button style={base.btnEdit} onClick={() => abrirEditar(u)}>Editar</button>
+                    {podeEditar(u) && <button style={base.btnEdit} onClick={() => abrirEditar(u)}>Editar</button>}
                     {isAdmin() && <button style={base.btnDel} onClick={() => excluir(u.id)}>Excluir</button>}
                   </td>
                 </tr>

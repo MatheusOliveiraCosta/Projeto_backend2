@@ -73,6 +73,11 @@ const criar = async (req, res) => {
     const { nome, email, senha, tipo, cpf_ra, telefone, endereco } = req.body;
     if (!nome || !email || !senha) return res.status(400).json({ erro: 'Nome, email e senha são obrigatórios.' });
 
+    // Bibliotecário só pode cadastrar leitores
+    if (req.usuario.tipo === 'bibliotecario' && tipo && tipo !== 'leitor') {
+      return res.status(403).json({ erro: 'Bibliotecário só pode cadastrar leitores.' });
+    }
+
     const existe = await Usuario.findOne({ where: { email } });
     if (existe) return res.status(409).json({ erro: 'Email já cadastrado.' });
 
@@ -94,6 +99,11 @@ const atualizar = async (req, res) => {
     // Leitor só pode editar a si mesmo
     if (req.usuario.tipo === 'leitor' && req.usuario.id !== usuario.id) {
       return res.status(403).json({ erro: 'Acesso negado.' });
+    }
+
+    // Bibliotecário só pode editar leitores e o próprio cadastro
+    if (req.usuario.tipo === 'bibliotecario' && usuario.tipo !== 'leitor' && req.usuario.id !== usuario.id) {
+      return res.status(403).json({ erro: 'Bibliotecário só pode editar leitores e o próprio cadastro.' });
     }
 
     const { nome, email, senha, tipo, cpf_ra, telefone, endereco, status } = req.body;

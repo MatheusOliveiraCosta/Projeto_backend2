@@ -217,8 +217,8 @@ Todas as contas usam a senha: **`123456`**
 |--------|------|-----------|--------|
 | GET | `/usuarios` | Lista usuários com paginação | Admin / Bibliotecário |
 | GET | `/usuarios/:id` | Busca por ID | Admin / Bibliotecário; leitor, só o próprio |
-| POST | `/usuarios` | Cria usuário | Admin / Bibliotecário |
-| PUT | `/usuarios/:id` | Atualiza usuário | Admin / Bibliotecário; leitor, só o próprio |
+| POST | `/usuarios` | Cria usuário | Admin; bibliotecário, só leitores |
+| PUT | `/usuarios/:id` | Atualiza usuário | Admin; bibliotecário, leitores e o próprio; leitor, só o próprio |
 | DELETE | `/usuarios/:id` | Exclui usuário | Admin |
 
 **Filtros disponíveis:** `?nome=` `?cpf_ra=` `?tipo=` `?status=` `?page=1`
@@ -252,6 +252,7 @@ Todas as contas usam a senha: **`123456`**
 - Leitor com status **inativo** não pode realizar empréstimos
 - Empréstimos com data vencida são marcados como **atrasado** automaticamente
 - Leitor só visualiza seus próprios empréstimos e o próprio cadastro
+- Bibliotecário só cadastra leitores e só edita leitores e o próprio cadastro
 - Apenas o Administrador pode excluir livros, usuários e alterar o tipo de acesso
 
 ---

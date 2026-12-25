@@ -91,6 +91,8 @@ router.get('/:id', authMiddleware, ctrl.buscarPorId);
  *     responses:
  *       201:
  *         description: Usuário criado
+ *       403:
+ *         description: Bibliotecário tentando cadastrar um perfil que não é leitor
  *       409:
  *         description: Email já cadastrado
  */
@@ -116,6 +118,8 @@ router.post('/', authMiddleware, authorize('administrador', 'bibliotecario'), ct
  *     responses:
  *       200:
  *         description: Usuário atualizado
+ *       403:
+ *         description: Sem permissão para editar esse cadastro
  */
 router.put('/:id', authMiddleware, ctrl.atualizar);
 
