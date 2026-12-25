@@ -15,7 +15,7 @@ const listar = async (req, res) => {
 
     if (req.usuario.tipo === 'bibliotecario') {
       if (!tipo) {
-        // Se a busca for "Todas as Casas", traz todo mundo MENOS o administrador
+        // Se a busca for "Todos os perfis", traz todo mundo MENOS o administrador
         where.tipo = { [Op.ne]: 'administrador' }; 
       } else if (tipo === 'administrador') {
         // Se tentarem burlar pela URL, força a pesquisa a não achar nada
@@ -53,6 +53,11 @@ const listar = async (req, res) => {
 
 const buscarPorId = async (req, res) => {
   try {
+    // Leitor só pode ver o próprio cadastro
+    if (req.usuario.tipo === 'leitor' && req.usuario.id !== Number(req.params.id)) {
+      return res.status(403).json({ erro: 'Acesso negado.' });
+    }
+
     const usuario = await Usuario.findByPk(req.params.id, {
       attributes: { exclude: ['senha'] },
     });

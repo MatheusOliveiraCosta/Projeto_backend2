@@ -216,7 +216,7 @@ Todas as contas usam a senha: **`123456`**
 | Método | Rota | Descrição | Acesso |
 |--------|------|-----------|--------|
 | GET | `/usuarios` | Lista usuários com paginação | Admin / Bibliotecário |
-| GET | `/usuarios/:id` | Busca por ID | Autenticado |
+| GET | `/usuarios/:id` | Busca por ID | Admin / Bibliotecário; leitor, só o próprio |
 | POST | `/usuarios` | Cria usuário | Admin / Bibliotecário |
 | PUT | `/usuarios/:id` | Atualiza usuário | Admin / Bibliotecário; leitor, só o próprio |
 | DELETE | `/usuarios/:id` | Exclui usuário | Admin |
@@ -251,7 +251,7 @@ Todas as contas usam a senha: **`123456`**
 - Ao devolver, `quantidade_disponivel` aumenta automaticamente
 - Leitor com status **inativo** não pode realizar empréstimos
 - Empréstimos com data vencida são marcados como **atrasado** automaticamente
-- Leitor só visualiza seus próprios empréstimos
+- Leitor só visualiza seus próprios empréstimos e o próprio cadastro
 - Apenas o Administrador pode excluir livros, usuários e alterar o tipo de acesso
 
 ---

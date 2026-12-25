@@ -52,6 +52,8 @@ router.get('/', authMiddleware, authorize('administrador', 'bibliotecario'), ctr
  *     responses:
  *       200:
  *         description: Dados do usuário
+ *       403:
+ *         description: Leitor tentando ver o cadastro de outra pessoa
  *       404:
  *         description: Usuário não encontrado
  */
