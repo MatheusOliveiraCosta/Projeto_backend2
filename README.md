@@ -1,10 +1,45 @@
-# 📚 Sistema de Gerenciamento de Biblioteca — Hogwarts
+# Sistema de Gerenciamento de Biblioteca
 
-API REST com Node.js/Express + Frontend React com tema Harry Potter.
+Aplicação web para controlar livros, leitores e empréstimos. Tem uma API REST em Node.js, telas em React e permissões diferentes para administrador, bibliotecário e leitor.
+
+## O que o sistema faz
+
+- Cadastra livros e controla quantos exemplares estão disponíveis.
+- Registra empréstimos e devoluções e marca os atrasados.
+- Mostra a cada leitor somente os próprios empréstimos.
+- Oferece busca, filtros e paginação nas listas.
+- Exibe no painel o total de livros e os cinco mais emprestados.
+
+## Tecnologias
+
+| Parte | Ferramentas |
+|-------|-------------|
+| Backend | Node.js, Express, Sequelize, JWT, bcrypt |
+| Banco de dados | MySQL 8 |
+| Frontend | React, React Router, Axios |
+| Documentação e ambiente | Swagger, Docker Compose |
+
+## Organização do código
+
+```text
+backend/src/
+├── routes/        endereços da API e documentação Swagger
+├── middleware/    login e permissões por perfil
+├── controllers/   regras de negócio
+├── models/        tabelas e relacionamentos (Sequelize)
+├── config/        conexão com o banco e Swagger
+└── seeders/       dados iniciais para teste
+
+frontend/src/
+├── pages/         telas
+├── components/    partes reutilizadas
+├── context/       usuário logado
+└── services/      chamadas à API
+```
 
 ---
 
-## ✅ Pré-requisitos
+## Pré-requisitos
 
 Antes de começar, instale:
 
@@ -18,7 +53,7 @@ Antes de começar, instale:
 
 ---
 
-## 🚀 Opção 1 — Rodar sem Docker (manual)
+## Opção 1 — Rodar sem Docker (manual)
 
 ### 1. Banco de dados MySQL
 
@@ -92,7 +127,7 @@ O sistema estará disponível em: **http://localhost:3000**
 
 ---
 
-## 🐳 Opção 2 — Rodar com Docker (recomendado)
+## Opção 2 — Rodar com Docker (recomendado)
 
 Não precisa instalar MySQL nem configurar o banco manualmente. O Docker cuida de tudo.
 
@@ -145,20 +180,20 @@ docker-compose down -v
 
 ---
 
-## 🔑 Contas de Teste
+## Contas de Teste
 
 Todas as contas usam a senha: **`123456`**
 
 | E-mail | Perfil | Acesso |
 |--------|--------|--------|
-| admin@biblioteca.com | ⚡ Administrador | Total — gerencia tudo |
-| biblio@biblioteca.com | 🐍 Bibliotecário | Livros, leitores e empréstimos |
-| joao@email.com | 🦅 Leitor | Consulta livros e seus empréstimos |
-| ana@email.com | 🦅 Leitor | Consulta livros e seus empréstimos |
+| admin@biblioteca.com | Administrador | Total: gerencia tudo |
+| biblio@biblioteca.com | Bibliotecário | Livros, leitores e empréstimos |
+| joao@email.com | Leitor | Consulta livros e seus empréstimos |
+| ana@email.com | Leitor | Consulta livros e seus empréstimos |
 
 ---
 
-## 🌐 Endpoints da API
+## Endpoints da API
 
 ### Autenticação
 | Método | Rota | Descrição | Acesso |
@@ -183,7 +218,7 @@ Todas as contas usam a senha: **`123456`**
 | GET | `/usuarios` | Lista usuários com paginação | Admin / Bibliotecário |
 | GET | `/usuarios/:id` | Busca por ID | Autenticado |
 | POST | `/usuarios` | Cria usuário | Admin / Bibliotecário |
-| PUT | `/usuarios/:id` | Atualiza usuário | Admin / Bibliotecário |
+| PUT | `/usuarios/:id` | Atualiza usuário | Admin / Bibliotecário; leitor, só o próprio |
 | DELETE | `/usuarios/:id` | Exclui usuário | Admin |
 
 **Filtros disponíveis:** `?nome=` `?cpf_ra=` `?tipo=` `?status=` `?page=1`
@@ -208,8 +243,9 @@ Todas as contas usam a senha: **`123456`**
 
 ---
 
-## 🔒 Regras de Negócio
+## Regras de Negócio
 
+- Livro com histórico de empréstimos não pode ser excluído
 - Livro só pode ser emprestado se houver exemplares disponíveis
 - Ao emprestar, `quantidade_disponivel` diminui automaticamente
 - Ao devolver, `quantidade_disponivel` aumenta automaticamente
@@ -220,7 +256,7 @@ Todas as contas usam a senha: **`123456`**
 
 ---
 
-## 📖 Documentação Swagger
+## Documentação Swagger
 
 Com o backend rodando, acesse:
 
@@ -235,7 +271,7 @@ Para autenticar no Swagger:
 
 ---
 
-## 🐛 Problemas Comuns
+## Problemas Comuns
 
 **Erro: `Can't connect to MySQL`**
 - Verifique se o MySQL está rodando
@@ -261,7 +297,7 @@ kill -9 <numero_do_pid>
 - O `docker-compose` já tem healthcheck configurado — aguarde ~30 segundos até o MySQL estar pronto
 - Se persistir: `docker-compose down -v` e suba novamente com `docker-compose up --build`
 
-### ⚠️ Atenção Usuários de Windows (Erro no Docker)
+### Atenção Usuários de Windows (Erro no Docker)
 
 Se ao rodar o comando `docker compose up --build -d` o container do backend falhar silenciosamente ou apresentar o erro `exec /usr/local/bin/docker-entrypoint.sh: invalid argument` nos logs, isso ocorre devido ao formato de quebra de linha do Windows (CRLF).
 
