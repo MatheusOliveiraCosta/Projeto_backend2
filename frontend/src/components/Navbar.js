@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { C, F, houseBadge } from '../theme';
+import { C, F, perfilBadge } from '../theme';
 
 export default function Navbar() {
   const { usuario, logout, isAdmin, canEdit } = useAuth();
@@ -19,15 +19,15 @@ export default function Navbar() {
     );
   };
 
-  const house = houseBadge[usuario?.tipo] || houseBadge.leitor;
+  const perfil = perfilBadge[usuario?.tipo] || perfilBadge.leitor;
 
   return (
     <nav style={styles.nav}>
       <div style={styles.navInner}>
         {/* Logo */}
         <div style={styles.brand}>
-          <span style={styles.brandIcon}>⚡</span>
-          <span style={styles.brandText}>Biblioteca Mágica</span>
+          <span style={styles.brandIcon}>📚</span>
+          <span style={styles.brandText}>Biblioteca</span>
         </div>
 
         {/* Links */}
@@ -43,8 +43,8 @@ export default function Navbar() {
 
         {/* Usuário */}
         <div style={styles.userArea}>
-          <span style={{ ...styles.badge, background: house.bg, color: house.color }}>
-            {house.label}
+          <span style={{ ...styles.badge, background: perfil.bg, color: perfil.color }}>
+            {perfil.label}
           </span>
           <span style={styles.userName}>{usuario?.nome?.split(' ')[0]}</span>
           <button onClick={handleLogout} style={styles.btnLogout}>Sair</button>

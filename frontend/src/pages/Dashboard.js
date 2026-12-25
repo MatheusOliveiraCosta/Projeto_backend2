@@ -18,9 +18,9 @@ export default function Dashboard() {
     <div style={base.page}>
       {/* Cabeçalho */}
       <div style={styles.pageHeader}>
-        <h2 style={styles.titulo}>Gráfico dos mais buscados</h2>
+        <h2 style={styles.titulo}>Painel da biblioteca</h2>
         <p style={styles.subtituloFrase}>
-          "A biblioteca é o coração de Hogwarts." — Hermione Granger
+          Acompanhe o acervo e os livros mais emprestados.
         </p>
       </div>
 
@@ -40,10 +40,10 @@ export default function Dashboard() {
 
       {/* Gráfico de barras */}
       <div style={styles.graficoCard}>
-        <h3 style={styles.graficoTitulo}>Livros Mais Solicitadas — Top 5</h3>
+        <h3 style={styles.graficoTitulo}>Livros mais emprestados (top 5)</h3>
 
         {dados.maisEmprestados.length === 0 ? (
-          <p style={styles.semDados}>Nenhum tomo foi emprestado até o momento.</p>
+          <p style={styles.semDados}>Nenhum livro foi emprestado até o momento.</p>
         ) : (
           <div style={styles.listaGrafico}>
             {dados.maisEmprestados.map((item, i) => {

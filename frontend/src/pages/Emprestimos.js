@@ -64,7 +64,7 @@ export default function Emprestimos() {
   };
 
   const devolver = async (id) => {
-    if (!window.confirm('Confirmar devolução deste tomo?')) return;
+    if (!window.confirm('Confirmar devolução deste livro?')) return;
     try { await api.patch(`/emprestimos/${id}/devolver`); carregar(); }
     catch (err) { alert(err.response?.data?.erro || 'Erro ao registrar devolução.'); }
   };
@@ -173,7 +173,7 @@ export default function Emprestimos() {
                 <label style={base.label}>Livro *</label>
                 <select style={base.inputFull} required value={form.livro_id}
                   onChange={e => setForm({ ...form, livro_id: e.target.value })}>
-                  <option value="">Selecione o tomo</option>
+                  <option value="">Selecione o livro</option>
                   {livros.map(l => <option key={l.id} value={l.id}>{l.titulo} — {l.autor} ({l.quantidade_disponivel} disp.)</option>)}
                 </select>
               </div>

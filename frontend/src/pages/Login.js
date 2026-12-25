@@ -27,7 +27,7 @@ export default function Login() {
 
   return (
     <div style={styles.container}>
-      {/* Estrelas decorativas */}
+      {/* Enfeites de fundo */}
       <div style={styles.stars} aria-hidden>
         {['✦','✧','✦','✧','✦','✧','✦','✧'].map((s, i) => (
           <span key={i} style={{ ...styles.star, left: `${10 + i * 12}%`, animationDelay: `${i * 0.4}s` }}>{s}</span>
@@ -35,9 +35,9 @@ export default function Login() {
       </div>
 
       <div style={styles.card}>
-        {/* Brasão decorativo */}
-        <div style={styles.crest}>⚡</div>
-        <h1 style={styles.title}>Biblioteca Mágica</h1>
+        {/* Ícone */}
+        <div style={styles.crest}>📚</div>
+        <h1 style={styles.title}>Biblioteca</h1>
         <p style={styles.subtitle}>Sistema de Gerenciamento de Biblioteca</p>
 
         <div style={styles.divider}><span style={styles.dividerText}>✦ Acesso Restrito ✦</span></div>
@@ -67,7 +67,7 @@ export default function Login() {
           </div>
           {erro && <p style={styles.erro}>⚠ {erro}</p>}
           <button style={styles.btn} type="submit" disabled={loading}>
-            {loading ? '🔮 Verificando...' : 'ENTRAR'}
+            {loading ? 'Verificando...' : 'ENTRAR'}
           </button>
         </form>
 

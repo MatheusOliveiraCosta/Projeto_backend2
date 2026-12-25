@@ -1,4 +1,4 @@
-// ── Paleta Harry Potter ──────────────────────────────────────────────────────
+// ── Paleta de cores ──────────────────────────────────────────────────────
 export const C = {
   crimson:     '#740001',
   crimsonDk:   '#4a0001',
@@ -15,7 +15,7 @@ export const C = {
   ink:         '#1a0a00',
   inkLt:       '#3d2b1f',
   silver:      '#c0c0c0',
-  green:       '#1a3a1a',  // Sonserina
+  green:       '#1a3a1a',
   greenLt:     '#2d6a2d',
 };
 
@@ -40,11 +40,11 @@ export const borders = {
   parch:  `1px solid rgba(212,175,55,0.2)`,
 };
 
-// ── Estilos de badge por tipo de usuário (casas de Hogwarts) ─────────────────
-export const houseBadge = {
-  administrador: { bg: '#740001', color: '#f0d060', label: '⚡ Administrador', house: 'Grifinória' },
-  bibliotecario: { bg: '#1a3a1a', color: '#afd0af', label: '🐍 Bibliotecário', house: 'Sonserina' },
-  leitor:        { bg: '#1a1a5e', color: '#9090f0', label: '🦅 Leitor',         house: 'Corvinal' },
+// ── Estilos de badge por tipo de usuário ─────────────────
+export const perfilBadge = {
+  administrador: { bg: '#740001', color: '#f0d060', label: 'Administrador' },
+  bibliotecario: { bg: '#1a3a1a', color: '#afd0af', label: 'Bibliotecário' },
+  leitor:        { bg: '#1a1a5e', color: '#9090f0', label: 'Leitor' },
 };
 
 // ── Estilos base compartilhados ───────────────────────────────────────────────
@@ -65,7 +65,7 @@ export const base = {
     borderBottom: `1px solid rgba(212,175,55,0.3)`,
   },
 
-  // Card "pergaminho"
+  // Card claro
   card: {
     background: `linear-gradient(135deg, ${C.cream} 0%, ${C.parchment} 60%, ${C.parchmentDk} 100%)`,
     borderRadius: 8,

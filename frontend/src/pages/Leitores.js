@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { C, F, base, houseBadge } from '../theme';
+import { C, F, base, perfilBadge } from '../theme';
 
 const EMPTY = { nome: '', email: '', cpf_ra: '', telefone: '', endereco: '', tipo: 'leitor', senha: '', status: 'ativo' };
 
@@ -55,7 +55,7 @@ export default function Leitores() {
     catch (err) { alert(err.response?.data?.erro || 'Erro ao excluir.'); }
   };
 
-  const houseFor = (tipo) => houseBadge[tipo] || houseBadge.leitor;
+  const perfilDe = (tipo) => perfilBadge[tipo] || perfilBadge.leitor;
 
   const statusBadge = (status) => ({
     background: status === 'ativo' ? 'rgba(45,106,45,0.3)' : 'rgba(155,28,28,0.25)',
@@ -78,7 +78,7 @@ export default function Leitores() {
         <input style={base.input} placeholder="CPF / RA..." value={filtros.cpf_ra}
           onChange={e => setFiltros({ ...filtros, cpf_ra: e.target.value })} />
         <select style={base.input} value={filtros.tipo} onChange={e => setFiltros({ ...filtros, tipo: e.target.value })}>
-          <option value="">Todas os tipos</option>
+          <option value="">Todos os tipos</option>
           
           {/* A opção abaixo só será desenhada se o usuário for Administrador */}
           {isAdmin() && <option value="administrador">Administrador</option>}
@@ -105,7 +105,7 @@ export default function Leitores() {
           </thead>
           <tbody>
             {lista.map(u => {
-              const house = houseFor(u.tipo);
+              const perfil = perfilDe(u.tipo);
               return (
                 <tr key={u.id} style={base.tr}
                   onMouseEnter={e => e.currentTarget.style.background = 'rgba(212,175,55,0.04)'}
@@ -115,8 +115,8 @@ export default function Leitores() {
                   <td style={{ ...base.td, color: C.silver, fontSize: 12 }}>{u.cpf_ra}</td>
                   <td style={{ ...base.td, fontSize: 12 }}>{u.telefone}</td>
                   <td style={base.td}>
-                    <span style={{ background: house.bg, color: house.color, padding: '2px 10px', borderRadius: 12, fontSize: 11, fontFamily: F.display, fontWeight: 600 }}>
-                      {house.label}
+                    <span style={{ background: perfil.bg, color: perfil.color, padding: '2px 10px', borderRadius: 12, fontSize: 11, fontFamily: F.display, fontWeight: 600 }}>
+                      {perfil.label}
                     </span>
                   </td>
                   <td style={base.td}><span style={statusBadge(u.status)}>{u.status}</span></td>
@@ -168,9 +168,9 @@ export default function Leitores() {
                 <div style={base.group}>
                   <label style={base.label}>Perfil / Tipo</label>
                   <select style={base.inputFull} value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>
-                    <option value="leitor"> Leitor (Corvinal)</option>
-                    <option value="bibliotecario"> Bibliotecário (Sonserina)</option>
-                    <option value="administrador"> Administrador (Grifinória)</option>
+                    <option value="leitor">Leitor</option>
+                    <option value="bibliotecario">Bibliotecário</option>
+                    <option value="administrador">Administrador</option>
                   </select>
                 </div>
               )}
